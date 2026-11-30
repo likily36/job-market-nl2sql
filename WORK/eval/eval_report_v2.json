@@ -1,0 +1,556 @@
+{
+  "total": 60,
+  "executable": 60,
+  "executable_rate": 100.0,
+  "correct": 57,
+  "accuracy": 95.0,
+  "text_same": 36,
+  "text_same_rate": 60.0,
+  "lucky_pass": [
+    "A-03",
+    "A-05",
+    "A-06",
+    "A-07",
+    "C-01",
+    "C-05",
+    "C-06",
+    "C-07",
+    "C-08",
+    "C-09",
+    "C-10",
+    "D-03",
+    "E-01",
+    "E-02",
+    "E-03",
+    "E-04",
+    "E-05",
+    "E-06",
+    "E-08",
+    "F-07",
+    "G-05"
+  ],
+  "by_level": {
+    "A": {
+      "total": 8,
+      "correct": 8,
+      "accuracy": 100.0
+    },
+    "B": {
+      "total": 7,
+      "correct": 7,
+      "accuracy": 100.0
+    },
+    "C": {
+      "total": 10,
+      "correct": 9,
+      "accuracy": 90.0
+    },
+    "D": {
+      "total": 8,
+      "correct": 8,
+      "accuracy": 100.0
+    },
+    "E": {
+      "total": 8,
+      "correct": 7,
+      "accuracy": 87.5
+    },
+    "F": {
+      "total": 8,
+      "correct": 8,
+      "accuracy": 100.0
+    },
+    "G": {
+      "total": 5,
+      "correct": 5,
+      "accuracy": 100.0
+    },
+    "H": {
+      "total": 6,
+      "correct": 5,
+      "accuracy": 83.33
+    }
+  },
+  "details": [
+    {
+      "id": "A-01",
+      "level": "A",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "A-02",
+      "level": "A",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "A-03",
+      "level": "A",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "A-04",
+      "level": "A",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "A-05",
+      "level": "A",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "A-06",
+      "level": "A",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "A-07",
+      "level": "A",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "A-08",
+      "level": "A",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "B-01",
+      "level": "B",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "B-02",
+      "level": "B",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "B-03",
+      "level": "B",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "B-04",
+      "level": "B",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "B-05",
+      "level": "B",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "B-06",
+      "level": "B",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "B-07",
+      "level": "B",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "C-01",
+      "level": "C",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "集合一致（顺序不同）"
+    },
+    {
+      "id": "C-02",
+      "level": "C",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "C-03",
+      "level": "C",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "C-04",
+      "level": "C",
+      "ok": false,
+      "text_same": false,
+      "executable": true,
+      "reason": "取值不同"
+    },
+    {
+      "id": "C-05",
+      "level": "C",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "C-06",
+      "level": "C",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "集合一致（顺序不同）"
+    },
+    {
+      "id": "C-07",
+      "level": "C",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "C-08",
+      "level": "C",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "C-09",
+      "level": "C",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "C-10",
+      "level": "C",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "D-01",
+      "level": "D",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "D-02",
+      "level": "D",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "D-03",
+      "level": "D",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "D-04",
+      "level": "D",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "D-05",
+      "level": "D",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "D-06",
+      "level": "D",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "D-07",
+      "level": "D",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "D-08",
+      "level": "D",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "E-01",
+      "level": "E",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "E-02",
+      "level": "E",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "E-03",
+      "level": "E",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "E-04",
+      "level": "E",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "E-05",
+      "level": "E",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "E-06",
+      "level": "E",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "E-07",
+      "level": "E",
+      "ok": false,
+      "text_same": false,
+      "executable": true,
+      "reason": "取值不同"
+    },
+    {
+      "id": "E-08",
+      "level": "E",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "F-01",
+      "level": "F",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "F-02",
+      "level": "F",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "F-03",
+      "level": "F",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "F-04",
+      "level": "F",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "F-05",
+      "level": "F",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "F-06",
+      "level": "F",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "F-07",
+      "level": "F",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "F-08",
+      "level": "F",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "G-01",
+      "level": "G",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "G-02",
+      "level": "G",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "G-03",
+      "level": "G",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "G-04",
+      "level": "G",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "G-05",
+      "level": "G",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "H-01",
+      "level": "H",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "模型正确拒答"
+    },
+    {
+      "id": "H-02",
+      "level": "H",
+      "ok": false,
+      "text_same": false,
+      "executable": true,
+      "reason": "该拒答却编了 SQL"
+    },
+    {
+      "id": "H-03",
+      "level": "H",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "模型正确拒答"
+    },
+    {
+      "id": "H-04",
+      "level": "H",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "模型正确拒答"
+    },
+    {
+      "id": "H-05",
+      "level": "H",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "模型正确拒答"
+    },
+    {
+      "id": "H-06",
+      "level": "H",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "模型正确拒答"
+    }
+  ]
+}

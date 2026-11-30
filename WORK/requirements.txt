@@ -1,0 +1,21 @@
+# 依赖清单：别人拿到这个项目，一条命令就能装齐跑起来
+#     pip install -r requirements.txt
+#
+# 版本用 >= 而不是 == ：固定死版本会让半年后的自己装不上（新 Python 不兼容旧包）。
+# 真正要锁死的项目会用 pip freeze 生成精确版本，你现在这个阶段没必要。
+#
+# 按用途分四块，缺一块就有功能跑不起来 —— 这份清单是对着全项目 import 扫出来的，不是凭印象写的。
+
+# 采集层（web_spider/）
+requests>=2.34.2
+lxml>=6.0.0
+
+# 数仓访问（app/db.py、eval/、run_sql_file.py）
+PyMySQL>=1.2.3
+
+# 语义层与问数（app/llm.py）
+openai>=3.60.0
+
+# 分析层（analysis/）
+pandas>=2.0.0
+matplotlib>=3.8.0

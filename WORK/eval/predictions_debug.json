@@ -1,0 +1,102 @@
+{
+  "L1-01": {
+    "question": "这个库里一共有多少条招聘岗位？",
+    "sql": "SELECT total_jobs FROM ads_job_overview",
+    "reasoning": "全库岗位数：ads_job_overview.total_jobs，单行。"
+  },
+  "L1-02": {
+    "question": "其中数据类岗位有多少条？",
+    "sql": "SELECT data_jobs FROM ads_job_overview",
+    "reasoning": ""
+  },
+  "L1-03": {
+    "question": "这份数据覆盖了几个城市？",
+    "sql": "SELECT city_cnt FROM ads_job_overview",
+    "reasoning": "问的是数据涉及的城市数。ads_job_overview 有 city_cnt。单行。SELECT city_cnt FROM ads_job_overview."
+  },
+  "L1-04": {
+    "question": "一共抽出了多少种技能？",
+    "sql": "SELECT skill_cnt FROM ads_job_overview",
+    "reasoning": "表 ads_job_overview 有 skill_cnt。单行总览。"
+  },
+  "L2-01": {
+    "question": "最热门的 5 个技能是哪些？",
+    "sql": "SELECT skill_name FROM ads_skill_rank ORDER BY job_cnt DESC LIMIT 5",
+    "reasoning": "问最热门的5个技能。用 ads_skill_rank，按 job_cnt 降序取5。只选 skill_name 列（R1：问哪个技能，只给技能名）。但\"最热门\"按 job_cnt 排序。R1说只 SELECT 真正问到的那一列。问\"最热门的5个技能是哪些\"→ 只要 skill_name。排序按 job_cnt 降序。"
+  },
+  "L2-02": {
+    "question": "哪个类别的岗位数最多？",
+    "sql": "SELECT job_category FROM ads_category_summary ORDER BY job_cnt DESC LIMIT 1",
+    "reasoning": "问类别岗位数最多。用 ads_category_summary，按 job_cnt 降序取 1。只 SELECT job_category 列。排序问题没指定，默认按数量降序，LIMIT 1。"
+  },
+  "L2-03": {
+    "question": "哪个城市的平均日薪最高？",
+    "sql": "SELECT work_city FROM ads_city_summary ORDER BY avg_salary DESC LIMIT 1",
+    "reasoning": "City-level average salary: ads_city_summary has avg_salary per city. Question asks which city. R1: only return the city column. Sort by avg_salary desc, limit 1."
+  },
+  "L3-01": {
+    "question": "北京哪个岗位类别的平均日薪最高？",
+    "sql": "SELECT job_category FROM dws_city_salary WHERE work_city = '北京' ORDER BY avg_salary DESC LIMIT 1",
+    "reasoning": "We need answer in Chinese? Need output JSON only. Need translate to SQL. Question: 北京哪个岗位类别的平均日薪最高？ Need select job_category from dws_city_salary where work_city='北京' order by avg_salary desc limit 1. Need only column asked \"哪个岗位类别\" so SELECT job_category. R1 only that column. Add ORDER BY avg_salary DESC LIMIT 1. Use dws_city_salary grain city x category, avg_salary. Ensure city. Final JSON only."
+  },
+  "L3-02": {
+    "question": "数据开发类岗位里，有多少比例要求 hive？",
+    "sql": "SELECT penetration FROM dws_category_skill WHERE job_category = '数据开发' AND skill_name = 'hive'",
+    "reasoning": "We need answer Chinese to SQL. Need parse: \"数据开发类岗位里，有多少比例要求 hive？\" Need return SQL only JSON. Need determine table. Category × skill penetration. Use dws_category_skill where job_category = '数据开发' and skill_name = 'hive'. Need select penetration. Need maybe percentage. Columns: penetration. Conditions. Need no extra. SQL SELECT penetration FROM dws_category_skill WHERE job_category = '数据开发' AND skill_name = 'hive'; But need be careful skill_name English lowercase, hive. category value \"数据开发\". Good. Need output JSON only. Could include LIMIT 1? Since one row per category × skill. Use SELECT penetration. Maybe if no row returns empty. Fine. Ensure no semicolon? can. JSON valid with quotes. Final."
+  },
+  "L3-03": {
+    "question": "同时要求 Python 和 SQL 的数据岗有多少条？",
+    "sql": "SELECT COUNT(*) AS job_cnt FROM dwd_job_info j WHERE j.is_data_job = 1 AND EXISTS (SELECT 1 FROM dwd_job_skill s1 WHERE s1.job_url = j.job_url AND s1.skill_name = 'python') AND EXISTS (SELECT 1 FROM dwd_job_skill s2 WHERE s2.job_url = j.job_url AND s2.skill_name = 'sql')",
+    "reasoning": "问：同时要求 Python 和 SQL 的数据岗有多少条。需要用 dwd_job_info join dwd_job_skill with EXISTS 两次。\n\nSELECT COUNT(*) FROM dwd_job_info j WHERE j.is_data_job = 1 AND EXISTS (SELECT 1 FROM dwd_job_skill s WHERE s.job_url=j.job_url AND s.skill_name='python') AND EXISTS (... 'sql')\n\n只 SELECT 一列 count。"
+  },
+  "L3-04": {
+    "question": "哪个城市的数据开发岗平均日薪最高？",
+    "sql": "SELECT work_city FROM dws_city_salary WHERE job_category = '数据开发' ORDER BY avg_salary DESC LIMIT 1",
+    "reasoning": "问某城市某类别薪资 → dws_city_salary，筛选 job_category='数据开发'，按 avg_salary 降序取第一。只 SELECT work_city 一列（问「哪个城市」）。\n\n按 R9 排序，但只返回一列的话... 问题问哪个城市最高，返回一行最好用 LIMIT 1。但排序也应给。用 ORDER BY avg_salary DESC LIMIT 1。\n\n不过输出只有 work_city 一列，排序用 avg_salary 是允许的（不在 SELECT 里）。"
+  },
+  "L4-01": {
+    "question": "哪个月份的数据岗数量最多？",
+    "sql": "SELECT stat_month FROM ads_monthly_trend ORDER BY data_job_cnt DESC LIMIT 1",
+    "reasoning": "问题问哪个月份的数据岗数量最多。用 ads_monthly_trend，按 data_job_cnt 降序，取第一个。只 SELECT 月份列。R9 排序。\n\n注意 is_partial_month？问题没提排除不完整月份。R2 条件没提就不加。但趋势窗口标志位？没提时间窗口就不加。就简单按 data_job_cnt desc limit 1。\n\nSELECT stat_month FROM ads_monthly_trend ORDER BY data_job_cnt DESC LIMIT 1"
+  },
+  "L4-02": {
+    "question": "2026 年 9 月数据岗的环比增长率是多少？",
+    "sql": "SELECT mom_rate FROM ads_monthly_trend WHERE stat_month = '2026-09'",
+    "reasoning": "表 ads_monthly_trend 有 stat_month 和 mom_rate。筛选 stat_month = '2026-09'，只取 mom_rate。"
+  },
+  "L4-03": {
+    "question": "趋势观察窗口内一共有多少条数据岗？",
+    "sql": "SELECT SUM(data_job_cnt) AS total_data_jobs FROM ads_monthly_trend WHERE is_trend_window = 1",
+    "reasoning": ""
+  },
+  "L4-04": {
+    "question": "哪个月份是不完整月份？",
+    "sql": "SELECT stat_month FROM ads_monthly_trend WHERE is_partial_month = 1 ORDER BY stat_month ASC",
+    "reasoning": "表：ads_monthly_trend，条件 is_partial_month=1，选 stat_month。排序按时间升序。"
+  },
+  "L5-01": {
+    "question": "数据岗的平均日薪是多少？",
+    "sql": "SELECT avg_salary FROM ads_job_overview",
+    "reasoning": "Single value avg_salary from ads_job_overview."
+  },
+  "L5-02": {
+    "question": "五个城市合计有多少条薪资可用样本？",
+    "sql": "SELECT SUM(salary_valid_cnt) AS total_salary_valid_cnt FROM ads_city_summary",
+    "reasoning": "表：ads_city_summary，五城合计就是对本表整列求和。salary_valid_cnt 求和。只 SELECT 这一列。"
+  },
+  "L5-03": {
+    "question": "Java 在哪个岗位类别里渗透率最高？",
+    "sql": "SELECT job_category FROM dws_category_skill WHERE skill_name = 'java' ORDER BY penetration DESC LIMIT 1",
+    "reasoning": "Question: Java skill in which job category has highest penetration rate. Use dws_category_skill where skill_name='java', order by penetration desc limit 1, select job_category.\n\nR1: only the category column. So SELECT job_category ... ORDER BY penetration DESC LIMIT 1.\n\nSkill name lower case 'java'."
+  },
+  "L5-04": {
+    "question": "2026 年一共有多少条岗位？",
+    "sql": "SELECT SUM(job_cnt) AS total_jobs FROM ads_monthly_trend WHERE stat_month LIKE '2026-%'",
+    "reasoning": "表 ads_monthly_trend 有 job_cnt 按月。问2026年一共多少条岗位——需要汇总全年。但\"岗位数\"是 job_cnt 还是 data_job_cnt？问题说\"有多少条岗位\"，应该 total jobs → job_cnt。\n\n但注意趋势窗口可能有 is_partial_month 等。全年汇总应该 SUM(job_cnt) over 2026 所有月份。不过是否应该只取 is_trend_window=1？问题没提，就求和所有月份。但可能有重复风险……嗯，ads_monthly_trend 一行一个月份，求和即可。\n\nAlternatively ads_job_overview total_jobs 是全库至今总览，不是2026。所以用 monthly_trend。\n\nSELECT SUM(job_cnt) FROM ads_monthly_trend WHERE stat_month LIKE '2026-%'。表仅2026年，所以可省略条件但加上更稳。"
+  },
+  "L5-05": {
+    "question": "数据岗中面议岗位的占比是多少？",
+    "sql": "SELECT negotiable_rate FROM ads_job_overview",
+    "reasoning": "表 ads_job_overview 有 negotiable_rate。直接查。"
+  }
+}

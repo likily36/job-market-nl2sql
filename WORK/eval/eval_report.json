@@ -1,0 +1,205 @@
+{
+  "total": 20,
+  "executable": 20,
+  "executable_rate": 100.0,
+  "correct": 20,
+  "accuracy": 100.0,
+  "text_same": 15,
+  "text_same_rate": 75.0,
+  "lucky_pass": [
+    "L3-03",
+    "L4-03",
+    "L4-04",
+    "L5-02",
+    "L5-04"
+  ],
+  "by_level": {
+    "L1": {
+      "total": 4,
+      "correct": 4,
+      "accuracy": 100.0
+    },
+    "L2": {
+      "total": 3,
+      "correct": 3,
+      "accuracy": 100.0
+    },
+    "L3": {
+      "total": 4,
+      "correct": 4,
+      "accuracy": 100.0
+    },
+    "L4": {
+      "total": 4,
+      "correct": 4,
+      "accuracy": 100.0
+    },
+    "L5": {
+      "total": 5,
+      "correct": 5,
+      "accuracy": 100.0
+    }
+  },
+  "details": [
+    {
+      "id": "L1-01",
+      "level": "L1",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L1-02",
+      "level": "L1",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L1-03",
+      "level": "L1",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L1-04",
+      "level": "L1",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L2-01",
+      "level": "L2",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L2-02",
+      "level": "L2",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L2-03",
+      "level": "L2",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L3-01",
+      "level": "L3",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L3-02",
+      "level": "L3",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L3-03",
+      "level": "L3",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L3-04",
+      "level": "L3",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L4-01",
+      "level": "L4",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L4-02",
+      "level": "L4",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L4-03",
+      "level": "L4",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L4-04",
+      "level": "L4",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L5-01",
+      "level": "L5",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L5-02",
+      "level": "L5",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L5-03",
+      "level": "L5",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L5-04",
+      "level": "L5",
+      "ok": true,
+      "text_same": false,
+      "executable": true,
+      "reason": "一致"
+    },
+    {
+      "id": "L5-05",
+      "level": "L5",
+      "ok": true,
+      "text_same": true,
+      "executable": true,
+      "reason": "一致"
+    }
+  ]
+}

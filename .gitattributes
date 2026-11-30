@@ -1,0 +1,15 @@
+# 让 git 别乱动换行符
+#
+# Windows 版 git 默认会把文本文件的 LF 改成 CRLF（checkout 时）+ 再改回去（commit 时）。
+# 对代码没影响，但对数据文件是灾难：4.8MB 的 CSV 一旦被动过，
+# 文件哈希变了、行数变了、跟你校验过的数据就不是同一份了。
+
+# CSV 当二进制处理，一个字节都不许改
+*.csv -text
+
+# 图片同理
+*.png binary
+*.jpg binary
+
+# 其余文本文件统一存 LF，Windows 上 checkout 时再转，仓库里保持干净
+* text=auto

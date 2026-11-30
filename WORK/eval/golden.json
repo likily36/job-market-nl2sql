@@ -1,0 +1,83 @@
+{
+  "_meta": "标准答案侧，永远不进 prompt。只存 SQL 不存期望值：评估时执行两条 SQL 比结果集，数据扩容也不怕。key 必须与 questions.json 的 id 一一对应。",
+  "L1-01": {
+    "sql": "SELECT total_jobs FROM ads_job_overview",
+    "note": "全库口径（含非数据岗、含面议）；单行表，直接取列即可，别自己 COUNT(dwd_job_info) 绕远路"
+  },
+  "L1-02": {
+    "sql": "SELECT data_jobs FROM ads_job_overview",
+    "note": "数据岗数 = is_data_job=1 的岗位数；不要求高置信、不要求薪资可用"
+  },
+  "L1-03": {
+    "sql": "SELECT city_cnt FROM ads_job_overview",
+    "note": "覆盖城市数；口径为 work_city<>'全国' 的 distinct，别自己数 source_city"
+  },
+  "L1-04": {
+    "sql": "SELECT skill_cnt FROM ads_job_overview",
+    "note": "技能【种】数 = distinct skill_name；不是技能提及次数，也不是 dwd_job_skill 的行数"
+  },
+  "L2-01": {
+    "sql": "SELECT skill_name FROM ads_skill_rank ORDER BY job_cnt DESC LIMIT 5",
+    "note": "按 job_cnt（提及该技能的数据岗数）降序取前 5。只 SELECT 问题真正要的列：评估器比的是结果集，golden 多给一列就会把「模型只查了技能名」误判成错。"
+  },
+  "L2-02": {
+    "sql": "SELECT job_category FROM ads_category_summary ORDER BY job_cnt DESC LIMIT 1",
+    "note": "按岗位数取最多的类别；只 SELECT 类别名，别顺手带上 job_cnt（结果集多一列会被判错）"
+  },
+  "L2-03": {
+    "sql": "SELECT work_city FROM ads_city_summary ORDER BY avg_salary DESC LIMIT 1",
+    "note": "城市表【五条件】口径（仅 5 城、排除全国）；别用 ads_job_overview 的全库均值 247.38 代替排序依据"
+  },
+  "L3-01": {
+    "sql": "SELECT job_category FROM dws_city_salary WHERE work_city = '北京' ORDER BY avg_salary DESC LIMIT 1",
+    "note": "考城市×类别交叉表 dws_city_salary，不是 ads_city_summary（那张只有城市级汇总）。北京四类别样本 88~361 条，无小样本翻转。"
+  },
+  "L3-02": {
+    "sql": "SELECT penetration FROM dws_category_skill WHERE job_category = '数据开发' AND skill_name = 'hive'",
+    "note": "考类别×技能交叉表的【类内渗透率】。陷阱：不能拿 ads_skill_rank.penetration_rate（那是全库数据岗口径 5.23%），本答案是类内 25.48%。"
+  },
+  "L3-03": {
+    "sql": "SELECT COUNT(*) FROM dwd_job_info i WHERE i.is_data_job = 1 AND EXISTS (SELECT 1 FROM dwd_job_skill s WHERE s.job_url = i.job_url AND s.skill_name = 'python') AND EXISTS (SELECT 1 FROM dwd_job_skill s WHERE s.job_url = i.job_url AND s.skill_name = 'sql')",
+    "note": "粒度隔离：dwd_job_skill 是 N 行/岗位，直接 JOIN 会膨胀（3219 → 6666）把计数毁掉。用两个 EXISTS 各判一次技能，主表仍是 1 行/岗位。"
+  },
+  "L3-04": {
+    "sql": "SELECT work_city FROM dws_city_salary WHERE job_category = '数据开发' ORDER BY avg_salary DESC LIMIT 1",
+    "note": "同 L3-01 反向切片。⚠ 武汉数据开发仅 3 条样本（148.33），本答按均值排序取北京；若用户追问小城市薪资需主动标样本量。"
+  },
+  "L4-01": {
+    "sql": "SELECT stat_month FROM ads_monthly_trend ORDER BY data_job_cnt DESC LIMIT 1",
+    "note": "统计月份按 refresh_time（刷新时间）归属，不是发布时间。答案是「被刷新的岗位数最多的月份」，绝不能解读成「9 月需求暴涨」。"
+  },
+  "L4-02": {
+    "sql": "SELECT mom_rate FROM ads_monthly_trend WHERE stat_month = '2026-09'",
+    "note": "环比分母是上月 data_job_cnt（全量数据岗），不是四条件薪资样本；(632-183)/183×100 = 245.36。"
+  },
+  "L4-03": {
+    "sql": "SELECT SUM(data_job_cnt) FROM ads_monthly_trend WHERE is_trend_window = 1",
+    "note": "is_trend_window 跟口径文档走（常量 stat_month >= '2026-07'，覆盖 5 个月），不跟数据走；别自己按「近 3 个月」写 WHERE。"
+  },
+  "L4-04": {
+    "sql": "SELECT stat_month FROM ads_monthly_trend WHERE is_partial_month = 1",
+    "note": "is_partial_month 跟数据走，用 MAX(refresh_time) 动态判断，当前落在采集截止的 2026-11。做趋势结论时应剔除该月。"
+  },
+  "L5-01": {
+    "sql": "SELECT avg_salary FROM ads_job_overview",
+    "note": "口径陷阱：分母是四条件薪资可用样本（不限城市、含全国岗），不是全部数据岗。若有人写成按城市汇总再平均，结果会偏。"
+  },
+  "L5-02": {
+    "sql": "SELECT SUM(salary_valid_cnt) FROM ads_city_summary",
+    "note": "五条件口径合计 1892。陷阱：与 ads_job_overview 的 1903 差 11 条，正是 work_city='全国' 的数据岗被城市表过滤掉；两个数字各自都对。"
+  },
+  "L5-03": {
+    "sql": "SELECT job_category FROM dws_category_skill WHERE skill_name = 'java' ORDER BY penetration DESC LIMIT 1",
+    "note": "全场最阴一题：ads_skill_rank.top_category 给的是【绝对量冠军】算法（111 条），但类内渗透率冠军是数据开发（58/157 = 36.94%）。题目问「渗透率最高」，必须走 dws_category_skill。"
+  },
+  "L5-04": {
+    "sql": "SELECT SUM(job_cnt) FROM ads_monthly_trend",
+    "note": "2026 年 11 个月合计 2818，不是全库 3219。差额 401 条是 2023~2025 的历史老岗位，本表按时间窗口剔除；别把刷新时间当成发布时间。"
+  },
+  "L5-05": {
+    "sql": "SELECT negotiable_rate FROM ads_job_overview",
+    "note": "面议率分母是全部数据岗（2162），不是四条件薪资样本（1903）。若写成 259/1903 会是 13.61%，与标准 11.98 不符。"
+  }
+}

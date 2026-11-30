@@ -1,0 +1,22 @@
+{
+  "L1-01": "SELECT total_jobs FROM ads_job_overview",
+  "L1-02": "SELECT data_jobs FROM ads_job_overview",
+  "L1-03": "SELECT city_cnt FROM ads_job_overview",
+  "L1-04": "SELECT skill_cnt FROM ads_job_overview",
+  "L2-01": "SELECT skill_name FROM ads_skill_rank ORDER BY job_cnt DESC LIMIT 5",
+  "L2-02": "SELECT job_category FROM ads_category_summary ORDER BY job_cnt DESC LIMIT 1",
+  "L2-03": "SELECT work_city FROM ads_city_summary ORDER BY avg_salary DESC LIMIT 1",
+  "L3-01": "SELECT job_category FROM dws_city_salary WHERE work_city = '北京' ORDER BY avg_salary DESC LIMIT 1",
+  "L3-02": "SELECT penetration FROM dws_category_skill WHERE job_category = '数据开发' AND skill_name = 'hive'",
+  "L3-03": "SELECT COUNT(*) AS job_cnt FROM dwd_job_info j WHERE j.is_data_job = 1 AND EXISTS (SELECT 1 FROM dwd_job_skill s1 WHERE s1.job_url = j.job_url AND s1.skill_name = 'python') AND EXISTS (SELECT 1 FROM dwd_job_skill s2 WHERE s2.job_url = j.job_url AND s2.skill_name = 'sql')",
+  "L3-04": "SELECT work_city FROM dws_city_salary WHERE job_category = '数据开发' ORDER BY avg_salary DESC LIMIT 1",
+  "L4-01": "SELECT stat_month FROM ads_monthly_trend ORDER BY data_job_cnt DESC LIMIT 1",
+  "L4-02": "SELECT mom_rate FROM ads_monthly_trend WHERE stat_month = '2026-09'",
+  "L4-03": "SELECT SUM(data_job_cnt) AS total_data_jobs FROM ads_monthly_trend WHERE is_trend_window = 1",
+  "L4-04": "SELECT stat_month FROM ads_monthly_trend WHERE is_partial_month = 1 ORDER BY stat_month ASC",
+  "L5-01": "SELECT avg_salary FROM ads_job_overview",
+  "L5-02": "SELECT SUM(salary_valid_cnt) AS total_salary_valid_cnt FROM ads_city_summary",
+  "L5-03": "SELECT job_category FROM dws_category_skill WHERE skill_name = 'java' ORDER BY penetration DESC LIMIT 1",
+  "L5-04": "SELECT SUM(job_cnt) AS total_jobs FROM ads_monthly_trend WHERE stat_month LIKE '2026-%'",
+  "L5-05": "SELECT negotiable_rate FROM ads_job_overview"
+}

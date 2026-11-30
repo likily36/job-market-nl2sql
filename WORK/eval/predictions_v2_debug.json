@@ -1,0 +1,302 @@
+{
+  "A-01": {
+    "question": "数据分析类的岗位有多少条？",
+    "sql": "SELECT job_cnt FROM ads_category_summary WHERE job_category = '数据分析'",
+    "reasoning": "问数据分析类岗位数。用 ads_category_summary，job_category='数据分析'，选 job_cnt。\n\nR1 只给那一列。SELECT job_cnt FROM ads_category_summary WHERE job_category='数据分析'"
+  },
+  "A-02": {
+    "question": "数据岗里有多少条明确要求本科学历？",
+    "sql": "SELECT COUNT(*) FROM dwd_job_info WHERE is_data_job = 1 AND degree_rep = '本科'",
+    "reasoning": "We need answer Chinese question to SQL. Need count data jobs requiring bachelor degree. Tables: dwd_job_info has degree_rep, is_data_job. Need count rows where is_data_job=1 and degree_rep indicates 本科? Need know values maybe \"本科\". Question: \"数据岗里有多少条明确要求本科学历？\" Need SELECT COUNT(*) maybe from dwd_job_info where is_data_job=1 and degree_rep='本科'. Need output JSON only.\n\nNeed ensure no extra columns. Use COUNT(*). Is degree_rep values maybe \"本科\", \"大专\", \"硕士\", etc. \"明确要求本科学历\" means degree_rep = '本科'. Could include \"本科及以上\"? We don't know. Field description says 学历要求. Likely values standardized. Could use degree_rep LIKE '%本科%'? Hmm \"明确要求本科\" could be exact \"本科\". To be safe? R6 field names okay. Need count. If values include \"本科及以上\", LIKE catches. But if \"不限\" no. The question asks明确要求本科学历. In job data, degree_rep likely category values: 不限, 大专, 本科, 硕士, 博士. Exact '本科'. We can use = '本科'. Need maybe alias? Only output SQL.\n\nNeed include SELECT COUNT(*) AS ? Question asks how many; alias optional. R1 only column asked? Count is fine. Could do SELECT COUNT(*) FROM dwd_job_info WHERE is_data_job = 1 AND degree_rep = '本科'; No time. Good.\n\nNeed JSON."
+  },
+  "A-03": {
+    "question": "有多少条数据岗要求每周到岗 5 天？",
+    "sql": "SELECT COUNT(*) FROM dwd_job_info WHERE is_data_job = 1 AND week_day = 5",
+    "reasoning": "Question: count of data jobs requiring 5 days per week. Need dwd_job_info: is_data_job=1 and week_day = 5? week_day is \"每周工作天数要求\". Count.\n\nSQL: SELECT COUNT(*) FROM dwd_job_info WHERE is_data_job=1 AND week_day = 5;\n\nBut week_day type unknown — could be string like \"5天\" or numeric. Hmm. Let's consider. The column \"week_day\": \"每周工作天数要求\". Likely numeric or string. Risky. Could use week_day = 5 or week_day LIKE '%5%'. But rule says field names not to be trusted literally... Actually rule 6 only mentions two pitfalls. I'll write with = 5. Maybe safer: week_day = 5. Output."
+  },
+  "A-04": {
+    "question": "有多少个数据岗在招聘里提到了 Excel？",
+    "sql": "SELECT job_cnt FROM ads_skill_rank WHERE skill_name = 'excel'",
+    "reasoning": "Question: count of data jobs mentioning Excel. ads_skill_rank has skill_name, job_cnt (提及该技能的数据岗位数). So select job_cnt where skill_name='excel'.\n\nReturn only that column."
+  },
+  "A-05": {
+    "question": "数据岗里日薪最高的那一条，给到多少钱一天？",
+    "sql": "SELECT MAX(salary_max) AS max_salary FROM dwd_job_info WHERE is_data_job = 1",
+    "reasoning": "问：数据岗里日薪最高的那一条，给到多少钱一天？\n\n需要返回日薪最高值。用 dwd_job_info，is_data_job=1，salary_max 最高。但问「给到多少钱一天」——最高的日薪。可以用 MAX(salary_max)。但注意面议为NULL。也可考虑 salary_raw。\n\n只 SELECT 那一列：MAX(salary_max) AS ... 但 R1 说只给问到的列。SELECT MAX(salary_max) 即可。\n\n不过是否该用 salary_max 还是 salary_min？\"日薪最高的那一条，给到多少钱一天\" —— 岗位薪资区间的上限即\"给到多少\"。用 salary_max。\n\nSELECT MAX(salary_max) FROM dwd_job_info WHERE is_data_job = 1;\n\n别名可以不加，或者加个 max_salary。就输出。"
+  },
+  "A-06": {
+    "question": "有几个城市的数据岗数量超过 100 条？",
+    "sql": "SELECT COUNT(*) AS city_cnt FROM ads_city_summary WHERE data_job_cnt > 100",
+    "reasoning": "We need answer Chinese question to SQL. Need count cities with data_job_cnt >100. Use ads_city_summary grain one row per work city excluding 全国, only 5 target cities. Question: \"有几个城市的数据岗数量超过 100 条？\" Need SELECT count of cities satisfying data_job_cnt>100. Only output count? R1 says only column truly asked. They ask how many cities, so output count. SQL: SELECT COUNT(*) AS city_cnt FROM ads_city_summary WHERE data_job_cnt > 100; Need JSON. Ensure no extra."
+  },
+  "A-07": {
+    "question": "全库一共分成了几个数据岗类别？",
+    "sql": "SELECT COUNT(DISTINCT job_category) AS category_cnt FROM dwd_job_info WHERE is_data_job = 1",
+    "reasoning": "问的是类别数量。ads_category_summary 一行 = 一个数据岗类别（不含「其他」类）。但问「全库一共分成了几个数据岗类别」，这个表不含「其他」类，所以计数会少一个。可能应该从 dwd_job_info 里 count distinct job_category？但规则 R4/R1... 问的是类别数。\n\nads_category_summary 不含「其他」类，所以用它算不准。dwd_job_info 的 job_category 有数据开发/数据分析/数据运营/算法/其他。用 COUNT(DISTINCT job_category) from dwd_job_info where is_data_job=1。\n\n这更准确。输出 SELECT COUNT(DISTINCT job_category) ... \n\nR1 说只 SELECT 问题问的那一列。这里问数量，用聚合。\n\n我觉得用 dwd_job_info 合适。"
+  },
+  "A-08": {
+    "question": "提到 Python 的数据岗有多少条？",
+    "sql": "SELECT job_cnt FROM ads_skill_rank WHERE skill_name = 'python'",
+    "reasoning": "Simple: skill rank table, skill_name python, job_cnt. Return only job_cnt."
+  },
+  "B-01": {
+    "question": "岗位数量排第二的岗位类别是哪个？",
+    "sql": "SELECT job_category FROM ads_category_summary ORDER BY job_cnt DESC LIMIT 1 OFFSET 1",
+    "reasoning": "We need answer Chinese question to SQL. Need only JSON. Need determine table. \"岗位数量排第二的岗位类别是哪个？\" Which job category has second highest job count. Use ads_category_summary, one row per data category excluding 其他. Need select job_category only, order by job_cnt desc, limit 1 offset 1. Need ensure \"岗位数量\" likely job_cnt. Since table excludes 其他. If considering all categories including 其他, table doesn't include. Question says 岗位类别, likely data job categories. Use ads_category_summary. SQL: SELECT job_category FROM ads_category_summary ORDER BY job_cnt DESC LIMIT 1 OFFSET 1; Need output JSON only."
+  },
+  "B-02": {
+    "question": "平均日薪最低的城市是哪个？",
+    "sql": "SELECT work_city FROM ads_city_summary ORDER BY avg_salary ASC LIMIT 1",
+    "reasoning": "We need answer Chinese question to SQL. Need only JSON. Need determine table. \"平均日薪最低的城市是哪个？\" Need city with lowest avg_salary. Table ads_city_summary grain one row per work city, only 5 target cities, has avg_salary. Need SELECT work_city only (R1 asks which city, only city column). Need order by avg_salary asc limit 1. Should we exclude null? avg_salary likely present. Maybe use ORDER BY avg_salary ASC LIMIT 1. Could use min? Need no extra. Output JSON with sql.\n\nNeed ensure only column asked. \"哪个城市\" select work_city. No time. Good.\n\nFinal JSON."
+  },
+  "B-03": {
+    "question": "数据岗提到最多的三种软技能是哪几个？",
+    "sql": "SELECT skill_name FROM ads_skill_rank WHERE skill_type = 'soft' ORDER BY job_cnt DESC LIMIT 3",
+    "reasoning": "We need answer Chinese question: \"数据岗提到最多的三种软技能是哪几个？\" Need translate to SELECT. Need use tables. Need identify: data jobs, soft skills, top 3 by job_cnt. Table ads_skill_rank has skill_name, skill_type, job_cnt, penetration_rate, top_category. Grain one row per data job skill. Need filter skill_type='soft', order by job_cnt desc limit 3, select skill_name only? Question asks \"哪几个\" which three soft skills. R1 only select the column asked: skill_name. But need maybe order/limit. SQL: SELECT skill_name FROM ads_skill_rank WHERE skill_type = 'soft' ORDER BY job_cnt DESC LIMIT 3. Need ensure \"数据岗\" inherent in ads_skill_rank grain one row per data岗技能. Yes. No time. Output JSON only."
+  },
+  "B-04": {
+    "question": "哪个城市的数据岗数量最少？",
+    "sql": "SELECT work_city FROM ads_city_summary ORDER BY data_job_cnt ASC LIMIT 1",
+    "reasoning": "城市最少数据岗：ads_city_summary 一行一个城市，五城。按 data_job_cnt 升序取1，只输出城市列。\n\nSELECT work_city FROM ads_city_summary ORDER BY data_job_cnt ASC LIMIT 1"
+  },
+  "B-05": {
+    "question": "数据岗数量最多的前三个月是哪几个？",
+    "sql": "SELECT stat_month FROM ads_monthly_trend ORDER BY data_job_cnt DESC LIMIT 3",
+    "reasoning": "Need monthly data job count top 3 months. Use ads_monthly_trend. Question: \"数据岗数量最多的前三个月是哪几个？\" Need only the month column. But should we exclude partial months? Rule doesn't mention. No time condition. Just order by data_job_cnt desc limit 3, select stat_month.\n\nR1: only the column asked - which months. So SELECT stat_month.\n\nShould we exclude is_partial_month? Question doesn't say. Hmm, ambiguous. I'll not add extra conditions."
+  },
+  "B-06": {
+    "question": "薪资可用样本数最少的城市是哪个？",
+    "sql": "SELECT work_city FROM ads_city_summary ORDER BY salary_valid_cnt ASC LIMIT 1",
+    "reasoning": "Need city with minimum salary_valid_cnt. From ads_city_summary, select work_city, order by salary_valid_cnt asc limit 1.\n\nR1: only the column asked - \"哪个城市\" → work_city only."
+  },
+  "B-07": {
+    "question": "平均日薪最高的前两个岗位类别是哪两个？",
+    "sql": "SELECT job_category FROM ads_category_summary ORDER BY avg_salary DESC LIMIT 2",
+    "reasoning": "问题问平均日薪最高的前两个岗位类别。用 ads_category_summary，按 avg_salary 降序取前2，只给 job_category 列。"
+  },
+  "C-01": {
+    "question": "各个岗位类别分别有多少条岗位？",
+    "sql": "SELECT job_category, job_cnt FROM ads_category_summary",
+    "reasoning": "问各类别岗位数。用 ads_category_summary，一行一个类别，job_cnt。只 SELECT 类别和岗位数？R1 说只给问的那一列……问「各个岗位类别分别有多少条岗位」——需要类别列和数量列。两列都合理。\n\n注意 ads_category_summary 不含「其他」类。是否要包含？问题问各个岗位类别。可能可以接受。但严格来说不含其他类。我认为用这张表即可。\n\n输出 job_category, job_cnt。"
+  },
+  "C-02": {
+    "question": "数据开发类岗位占全部数据岗的百分之多少？",
+    "sql": "SELECT job_pct FROM ads_category_summary WHERE job_category = '数据开发'",
+    "reasoning": "表 ads_category_summary，一行一个类别，job_pct。筛选 job_category='数据开发'。"
+  },
+  "C-03": {
+    "question": "提到 Python 的数据岗占比是多少？",
+    "sql": "SELECT penetration_rate FROM ads_skill_rank WHERE skill_name = 'python'",
+    "reasoning": "Question: 提到 Python 的数据岗占比是多少？ Need penetration_rate from ads_skill_rank where skill_name='python'. Only select that column.\n\nR1: only the column asked. So SELECT penetration_rate FROM ads_skill_rank WHERE skill_name='python'."
+  },
+  "C-04": {
+    "question": "平均每个城市有多少条数据岗？",
+    "sql": "SELECT data_jobs / city_cnt AS avg_jobs_per_city FROM ads_job_overview",
+    "reasoning": "问：平均每个城市有多少条数据岗？\n\n需要 total data jobs / number of cities. 表 ads_job_overview 有 data_jobs 和 city_cnt。可以直接算 data_jobs / city_cnt。但 R4 说指标有现成列直接取，这里没有现成「平均每城市岗位数」列，需要除。但问题问「平均每个城市有多少条数据岗」——可用 ads_job_overview：data_jobs / city_cnt。\n\n不过 R1：只 SELECT 问题真正问到的那一列。这里返回一个计算值。\n\nSQL: SELECT data_jobs / city_cnt AS avg_jobs_per_city FROM ads_job_overview;\n\n嗯，city_cnt 描述：数据涉及的城市数,排除全国分类。data_jobs 是全库数据岗数。这样算合理。\n\n或者用 ads_city_summary 求平均：SELECT AVG(data_job_cnt) FROM ads_city_summary; 但那只覆盖5个目标城市，不是全部城市。问题说「平均每个城市」，应该全库口径，用 overview 的 data_jobs/city_cnt 更贴切。\n\n输出 JSON。"
+  },
+  "C-05": {
+    "question": "硬技能和软技能各有多少种？",
+    "sql": "SELECT skill_type, COUNT(*) AS skill_cnt FROM ads_skill_rank GROUP BY skill_type",
+    "reasoning": "We need answer Chinese question: \"硬技能和软技能各有多少种？\" Need translate to SELECT over job_market tables. Need only SELECT columns truly asked. Need count distinct skill_name grouped by skill_type probably from ads_skill_rank? It has skill_name, skill_type, one row per data岗技能. Question asks hard and soft skills each how many types. Need count distinct skills by type. Could use ads_skill_rank grain one row per skill, has skill_type. Query SELECT skill_type, COUNT(*) maybe count skills. But R1 only select asked columns? The asked \"硬技能和软技能各有多少种\" means need skill_type and count. That's acceptable. Need ensure no time conditions. Use ads_skill_rank. Could count distinct skill_name? Grain says one row = one data岗技能, so COUNT(*) per skill_type. Need output JSON only.\n\nNeed consider skill_type values hard/soft. Query:\nSELECT skill_type, COUNT(*) AS skill_cnt\nFROM ads_skill_rank\nGROUP BY skill_type;\nBut R1 says only SELECT asked column; but to distinguish hard/soft need skill_type. Fine. Need maybe translate labels? SQL returns hard/soft. That's okay. Only output JSON.\n\nNeed no explanation. Ensure valid JSON."
+  },
+  "C-06": {
+    "question": "各个岗位类别的平均日薪分别是多少？",
+    "sql": "SELECT job_category, avg_salary FROM ads_category_summary",
+    "reasoning": "问各类别平均日薪，用 ads_category_summary，取 job_category, avg_salary。"
+  },
+  "C-07": {
+    "question": "数据类岗位占全部招聘岗位的比例是多少？",
+    "sql": "SELECT ROUND(data_jobs / total_jobs * 100, 2) AS data_job_pct FROM ads_job_overview",
+    "reasoning": "问：数据类岗位占全部招聘岗位的比例。用 ads_job_overview：data_jobs / total_jobs。需要计算比例。表里没有现成比例列，只有 total_jobs 和 data_jobs。R4 说占比有现成列就直接取，这里没有，只能算。\n\nSELECT ROUND(data_jobs / total_jobs * 100, 2) AS pct FROM ads_job_overview;\n\n但 R1 说只 SELECT 问题问的那一列。比例就是一列。输出 JSON。"
+  },
+  "C-08": {
+    "question": "平均每个城市有多少条薪资可用样本？",
+    "sql": "SELECT SUM(salary_valid_cnt) / COUNT(*) AS avg_salary_valid_cnt_per_city FROM ads_city_summary",
+    "reasoning": "问的是平均每个城市有多少条薪资可用样本。ads_city_summary 有 data_job_cnt 和 salary_valid_cnt 按城市。平均每城市薪资可用样本 = 总和 / 城市数（5 个目标城市）。表只收录 5 个目标城市，所以「五城合计」就是对整列求和。\n\n规则 R1：只 SELECT 问题真正问到的那一列。这里是一个计算指标：平均每个城市有多少条薪资可用样本 = SUM(salary_valid_cnt)/COUNT(*)。\n\n问题问的是平均值，需要计算。写：\n\nSELECT SUM(salary_valid_cnt) / COUNT(*) AS avg_salary_valid_per_city FROM ads_city_summary;\n\n不过 R1 说只给那一列。这里是聚合计算结果，就是那一列。\n\n可以。输出 JSON。"
+  },
+  "C-09": {
+    "question": "岗位数超过 200 条的类别有几个，它们合计多少条岗位？",
+    "sql": "SELECT COUNT(*) AS category_cnt, SUM(job_cnt) AS total_job_cnt FROM ads_category_summary WHERE job_cnt > 200",
+    "reasoning": "问：岗位数超过200条的类别有几个，它们合计多少条岗位？\n\nads_category_summary: 一行 = 一个数据岗类别（不含「其他」类），job_cnt。\n\n需要筛选 job_cnt > 200，输出：类别个数 + 合计岗位数。但R1说只SELECT问题真正问到的列。问题是两个数值：个数和合计。可以一条SELECT COUNT(*) , SUM(job_cnt) FROM ads_category_summary WHERE job_cnt > 200。\n\n注意\"不含「其他」类\"已经在表里排除了。输出 JSON。\n\nSELECT COUNT(*) AS category_cnt, SUM(job_cnt) AS total_jobs FROM ads_category_summary WHERE job_cnt > 200\n\n可以。输出。"
+  },
+  "C-10": {
+    "question": "数据岗里，要求本科学历的占多少比例？",
+    "sql": "SELECT ROUND(SUM(CASE WHEN degree_rep LIKE '%本科%' THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS bachelor_pct FROM dwd_job_info WHERE is_data_job = 1",
+    "reasoning": "We need answer in Chinese? Need output JSON only. Need translate question to SQL. Need determine if answerable. Question: \"数据岗里，要求本科学历的占多少比例？\" Need proportion among data jobs requiring bachelor's. Tables listed. Need compute ratio? R4 says proportions/penetration/avg salary if table has ready column use it, don't recompute. Is there a column for degree proportion? No. Could use dwd_job_info: is_data_job=1 and degree_rep='本科', compute ratio count/ total data jobs. But R4 says don't recompute proportions when table has existing column. Here no existing degree summary. R2 all conditions: data jobs, degree bachelor. Need SELECT only asked column? They ask proportion. We can compute. Need output one SELECT. Need ensure column names. Use dwd_job_info. Count if degree_rep exactly \"本科\"? Need know possible values. degree_rep \"学历要求\". We can assume \"本科\". SQL: SELECT SUM(CASE WHEN degree_rep = '本科' THEN 1 ELSE 0 END) / COUNT(*) AS bachelor_ratio FROM dwd_job_info WHERE is_data_job = 1; But question asks \"要求本科学历的占多少比例\" among data jobs. Need denominator all data jobs. If degree_rep maybe \"本科及以上\"? But we don't know values. Use = '本科'? Could use LIKE '%本科%'? Need be careful: \"要求本科学历\" might include \"本科及以上\". However degree_rep likely categorical. We can use degree_rep = '本科'. But if values include \"本科及以上\", = misses. Hmm.\n\nNeed follow R3: granularity dwd_job_info row per job, can filter is_data_job and degree_rep. Good. No ready column. We can compute. But R4 says \"占比、渗透率、平均薪资这类指标，表里有现成的列就直接取，不要自己用 COUNT / AVG 重算。表里的分母口径已经处理过...\" There's no degree proportion in ads tables. So recompute allowed? It says if table has ready column. We can.\n\nNeed only output JSON. SQL can include ROUND? Asked proportion, maybe output percentage. Should we return ratio as decimal or percent? \"占多少比例\" likely percentage. We can compute percentage. But only SELECT one column. Use ROUND(SUM(...)/COUNT(*)*100,2) AS bachelor_pct. Is that okay? The question asks proportion; no specified format. Need ensure no extra explanatory columns. One column.\n\nPotential issue: degree_rep values maybe \"本科\" exactly. Let's craft robust: SUM(CASE WHEN degree_rep LIKE '%本科%' THEN 1 ELSE 0 END) / COUNT(*) * 100. But \"本科\" could appear in \"本科及以上\". That's okay. But if degree_rep \"不限\" no. If \"硕士\" no. LIKE '%本科%' could match \"非本科\"? unlikely. Could use = '本科' if data values. But since unknown, LIKE more robust. However R2 all conditions; \"要求本科学历\" maybe exact \"本科\". If degree_rep contains \"本科及以上\" it's still requires bachelor's. Use LIKE.\n\nNeed maybe denominator should exclude NULL degree? \"数据岗里\" all data jobs, including unspecified? If degree_rep NULL, they don't require bachelor's, so denominator all data jobs. If question means among data jobs with specified degree? No, \"数据岗里，要求本科学历的占多少比例\" denominator all data jobs. Good.\n\nNeed no semicolon? fine.\n\nNeed JSON with escaped? Output exactly {\"sql\": \"SELECT ...\"}.\n\nNeed consider if answerable with ads? No. Good.\n\nLet's final."
+  },
+  "D-01": {
+    "question": "上海的数据分析岗平均日薪是多少？",
+    "sql": "SELECT avg_salary FROM dws_city_salary WHERE work_city = '上海' AND job_category = '数据分析'",
+    "reasoning": "用 dws_city_salary，城市=上海，类别=数据分析，取 avg_salary。"
+  },
+  "D-02": {
+    "question": "Python 在数据分析类岗位里的渗透率是多少？",
+    "sql": "SELECT penetration FROM dws_category_skill WHERE job_category = '数据分析' AND skill_name = 'python'",
+    "reasoning": "问：Python 在数据分析类岗位里的渗透率。用 dws_category_skill：job_category='数据分析', skill_name='python', penetration。"
+  },
+  "D-03": {
+    "question": "北京和上海的算法岗，哪个城市给得多？",
+    "sql": "SELECT work_city FROM dws_city_salary WHERE work_city IN ('北京','上海') AND job_category = '算法' ORDER BY avg_salary DESC LIMIT 1",
+    "reasoning": "问：北京和上海的算法岗，哪个城市给得多？需要城市×类别薪资对比，用 dws_city_salary。返回哪一列？问「哪个城市给得多」——应该只给城市这一列？R1 说只 SELECT 问题真正问到的那一列。问「哪个城市」→ work_city。但需要排序依据 avg_salary 或 median_salary。可以用 ORDER BY avg_salary DESC LIMIT 1，只 SELECT work_city。\n\n不过「给得多」指薪资，通常用 avg_salary 或 median_salary。用 median 更稳健？我选 avg_salary 排序……嗯。薪资对比一般用中位数。我选 median_salary 排序。实际上可以两者都考虑，但只能输出一条。用 avg_salary 吧，题目没明确。我选 median_salary（抗极端值）。嗯，任意。选 avg_salary 更常见于\"给得多\"。\n\n我用 median_salary 排序，理由更稳健。其实没有信息决定。选 avg_salary。\n\nWHERE work_city IN ('北京','上海') AND job_category='算法'。ORDER BY avg_salary DESC LIMIT 1。"
+  },
+  "D-04": {
+    "question": "数据运营类岗位里，提到最多的技能是哪个？",
+    "sql": "SELECT skill_name FROM dws_category_skill WHERE job_category = '数据运营' ORDER BY job_cnt DESC LIMIT 1",
+    "reasoning": "Question: 数据运营类岗位里，提到最多的技能是哪个？\n\nNeed skill with most mentions within 数据运营 category. Use dws_category_skill: filter job_category='数据运营', order by job_cnt desc limit 1, select skill_name.\n\nR1: only the skill name column."
+  },
+  "D-05": {
+    "question": "深圳的算法岗有多少条有效薪资样本？",
+    "sql": "SELECT job_cnt FROM dws_city_salary WHERE work_city = '深圳' AND job_category = '算法'",
+    "reasoning": "Need: city=深圳, job_category=算法, count valid salary samples. Table dws_city_salary has job_cnt = 有效薪资样本数. So SELECT job_cnt FROM dws_city_salary WHERE work_city='深圳' AND job_category='算法'."
+  },
+  "D-06": {
+    "question": "哪个城市的算法岗平均日薪最低？",
+    "sql": "SELECT work_city FROM dws_city_salary WHERE job_category = '算法' ORDER BY avg_salary ASC LIMIT 1",
+    "reasoning": "Need city × category salary, use dws_city_salary. Filter job_category='算法', order by avg_salary asc limit 1, select work_city.\n\nQuestion: \"哪个城市的算法岗平均日薪最低\" - only give city column per R1."
+  },
+  "D-07": {
+    "question": "SQL 在哪个岗位类别里类内渗透率最高？",
+    "sql": "SELECT job_category FROM dws_category_skill WHERE skill_name = 'sql' ORDER BY penetration DESC LIMIT 1",
+    "reasoning": "Question: SQL 在哪个岗位类别里类内渗透率最高？\n\nUse dws_category_skill: filter skill_name='sql', order by penetration desc, select job_category limit 1.\n\nNote skill_name English lowercase. Answer column: job_category only.\n\nSQL: SELECT job_category FROM dws_category_skill WHERE skill_name = 'sql' ORDER BY penetration DESC LIMIT 1;"
+  },
+  "D-08": {
+    "question": "北京哪类岗位的薪资样本最多？",
+    "sql": "SELECT job_category FROM dws_city_salary WHERE work_city = '北京' ORDER BY job_cnt DESC LIMIT 1",
+    "reasoning": "问北京哪类岗位薪资样本最多。需要按城市×类别粒度：dws_city_salary，work_city='北京'，取job_cnt最大的job_category。只SELECT类别列。\n\n用 ORDER BY job_cnt DESC LIMIT 1。"
+  },
+  "E-01": {
+    "question": "北京和上海加起来有多少条数据岗？",
+    "sql": "SELECT SUM(data_job_cnt) AS total_data_jobs FROM ads_city_summary WHERE work_city IN ('北京','上海')",
+    "reasoning": "问：北京和上海加起来有多少条数据岗。表 ads_city_summary，一行一个城市，data_job_cnt。需要求和两个城市。只 SELECT 那一列——但问题是「加起来多少」，所以返回 SUM(data_job_cnt) 一个值。\n\nSQL: SELECT SUM(data_job_cnt) AS total FROM ads_city_summary WHERE work_city IN ('北京','上海');\n\n只输出 JSON。"
+  },
+  "E-02": {
+    "question": "除北京以外，其他城市一共有多少条数据岗？",
+    "sql": "SELECT SUM(data_job_cnt) AS other_city_data_jobs FROM ads_city_summary WHERE work_city <> '北京'",
+    "reasoning": "问：除北京以外，其他城市一共有多少条数据岗？\n\n需要按城市统计数据岗数，排除北京。用 ads_city_summary，data_job_cnt 求和，排除 work_city='北京'。\n\n\"其他城市\" — 表只收录5个目标城市。求和 data_job_cnt where work_city != '北京'。\n\n但要注意是否包括\"全国\"？表说全表只收录5个目标城市，排除全国分类。所以直接 sum。\n\n只 SELECT 一列：总数。"
+  },
+  "E-03": {
+    "question": "要求硕士学历的数据开发岗有多少条？",
+    "sql": "SELECT COUNT(*) FROM dwd_job_info WHERE job_category = '数据开发' AND degree_rep LIKE '%硕士%'",
+    "reasoning": "表：dwd_job_info，条件：is_data_job=1? 岗位类别=数据开发，学历=硕士。问「有多少条」——计数。但规则 R1 说只 SELECT 问题真正问到的那一列。问题问数量，所以 SELECT COUNT(*)。\n\n需要过滤：job_category='数据开发'，degree_rep 包含硕士。degree_rep 值可能是「硕士」「硕士及以上」等。用 LIKE '%硕士%'。\n\n是否加 is_data_job=1？job_category='数据开发' 已经隐含。但可加。保持简洁。"
+  },
+  "E-04": {
+    "question": "既不要求 Python 也不要求 SQL 的数据岗有多少条？",
+    "sql": "SELECT COUNT(*) AS cnt FROM dwd_job_info j WHERE j.is_data_job = 1 AND NOT EXISTS (SELECT 1 FROM dwd_job_skill s WHERE s.job_url = j.job_url AND s.skill_name = 'python') AND NOT EXISTS (SELECT 1 FROM dwd_job_skill s2 WHERE s2.job_url = j.job_url AND s2.skill_name = 'sql');",
+    "reasoning": "We need answer Chinese question to SQL. Need parse: \"既不要求 Python 也不要求 SQL 的数据岗有多少条？\" = Among data jobs, how many do not require Python and do not require SQL? Need count jobs. Need table dwd_job_info and dwd_job_skill. Need identify data jobs is_data_job=1. Need exclude jobs that mention skill python and exclude jobs mention sql. Need count rows in dwd_job_info satisfying NOT EXISTS skill python and NOT EXISTS skill sql. \"数据岗\" means is_data_job=1. Need count. Only SELECT count? R1 only asked count. Need use dwd_job_info and dwd_job_skill. Need skill names lower case likely 'python','sql'. Need ensure \"既不要求 Python 也不要求 SQL\" = no python and no sql mentions. Use NOT EXISTS for both. Count rows.\n\nNeed output JSON only. SQL:\n\nSELECT COUNT(*) AS cnt\nFROM dwd_job_info j\nWHERE j.is_data_job = 1\n  AND NOT EXISTS (\n    SELECT 1 FROM dwd_job_skill s\n    WHERE s.job_url = j.job_url AND s.skill_name = 'python'\n  )\n  AND NOT EXISTS (\n    SELECT 1 FROM dwd_job_skill s2\n    WHERE s2.job_url = j.job_url AND s2.skill_name = 'sql'\n  );\n\nNeed consider if skills case? says English lower. Good. \"数据岗\" maybe is_data_job=1. Count how many rows. Output JSON.\n\nNeed not add extra. Ensure JSON valid."
+  },
+  "E-05": {
+    "question": "提到 Python 的数据岗里，有多少条同时要求本科？",
+    "sql": "SELECT COUNT(*) FROM dwd_job_info j WHERE j.is_data_job = 1 AND j.degree_rep = '本科' AND EXISTS (SELECT 1 FROM dwd_job_skill s WHERE s.job_url = j.job_url AND s.skill_name = 'python')",
+    "reasoning": "We need answer Chinese question translate to SQL. Need parse: \"提到 Python 的数据岗里，有多少条同时要求本科？\" Means among data jobs mentioning Python, how many also require bachelor's degree? Need count rows? Need use dwd_job_info and dwd_job_skill. Need filter is_data_job=1, skill_name='python', degree_rep='本科'? Need know exact degree_rep values maybe \"本科\". Need count distinct job_url? Since dwd_job_skill has N rows per job, and question \"有多少条\" likely count jobs. Need use EXISTS to avoid inflation. Select only count? Rule R1 only select asked column. Asked \"有多少条\" so SELECT COUNT(*) or COUNT(DISTINCT job_url). Need output one number. SQL: SELECT COUNT(*) FROM dwd_job_info j WHERE j.is_data_job = 1 AND j.degree_rep = '本科' AND EXISTS (SELECT 1 FROM dwd_job_skill s WHERE s.job_url = j.job_url AND s.skill_name = 'python'); Need ensure skill_name lowercase english unified. Python -> 'python'. Could there be degree values like \"本科及以上\"? The column degree_rep \"学历要求\". Question says \"要求本科\" likely exact equals 本科. Maybe need use LIKE '%本科%'? But rules: must include conditions. If degree_rep contains \"本科\" maybe exact value. We don't know data values. Usually \"本科\" exact. Could be \"本科及以上\". In SQL generation, maybe use degree_rep = '本科'. Need not overcomplicate. Return JSON only.\n\nNeed ensure no table prefix. SELECT COUNT(*) AS? Rule says only select column asked, maybe alias? It says only SELECT column. For count, SELECT COUNT(*) maybe no alias. They might expect JSON with SQL. Use COUNT(DISTINCT j.job_url)? Since dwd_job_info unique by job_url and EXISTS, COUNT(*) is fine. If using join, need distinct. EXISTS prevents duplicates. Use COUNT(*) maybe counts jobs. Good.\n\nNeed output exactly {\"sql\": \"...\"}. No markdown. Ensure valid JSON escaping. SQL single line.\n\nFinal."
+  },
+  "E-06": {
+    "question": "数据分析类岗位里，既不要求本科也不要求硕士的有多少条？",
+    "sql": "SELECT COUNT(*) AS job_cnt FROM dwd_job_info WHERE job_category = '数据分析' AND (degree_rep NOT IN ('本科','硕士') OR degree_rep IS NULL)",
+    "reasoning": "We need answer Chinese question to SQL. Need identify tables. Question: \"数据分析类岗位里，既不要求本科也不要求硕士的有多少条？\" Need count jobs in data analysis category where degree requirement neither 本科 nor 硕士. Need use dwd_job_info detail because degree_rep and job_category. Need filter is_data_job? \"数据分析类岗位\" likely job_category='数据分析'. Count rows. Need condition degree_rep NOT IN ('本科','硕士')? Also maybe \"既不要求本科也不要求硕士\" means degree_rep not equal 本科 and not equal 硕士. Could include NULL? Need handle NULL? If degree_rep NULL, does it \"not require\" both? SQL NOT IN excludes NULL. We need count. Need know values? Maybe degree_rep has values. We can use (degree_rep NOT IN ('本科','硕士') OR degree_rep IS NULL) to include missing? But \"不要求本科也不要求硕士\" means degree_rep not those, null could mean unspecified/no requirement. Need decide. Use COALESCE? Count. Need only SELECT count(*). Also filter job_category='数据分析'. Maybe also is_data_job=1? Since category data analysis implies. But R2 every condition: data analysis category. Could include is_data_job=1 to be safe? If job_category='数据分析' already data. But question says 数据分析类岗位, use job_category. Need no time. SQL:\n\nSELECT COUNT(*) AS cnt\nFROM dwd_job_info\nWHERE job_category = '数据分析'\n  AND (degree_rep NOT IN ('本科','硕士') OR degree_rep IS NULL);\n\nBut only output JSON. Need ensure only SELECT one column? R1 says only column asked. Count is asked \"有多少条\" so count. Alias okay? JSON.\n\nNeed consider \"既不要求本科也不要求硕士\" maybe degree_rep can be \"不限\", \"大专\", \"博士\", etc. Need count. Use NOT IN. Include NULL. Could use NOT (degree_rep IN ('本科','硕士')) OR degree_rep IS NULL. Equivalent.\n\nNeed output only JSON."
+  },
+  "E-07": {
+    "question": "日薪下限在 200 元以上的数据岗有多少条？",
+    "sql": "SELECT COUNT(*) AS job_cnt FROM dwd_job_info WHERE is_data_job = 1 AND salary_min > 200",
+    "reasoning": "Need count of data jobs with salary_min > 200. Use dwd_job_info: is_data_job=1 AND salary_min > 200. Count.\n\nQuestion: \"日薪下限在 200 元以上\" - > 200. Return count."
+  },
+  "E-08": {
+    "question": "北京或上海的数据开发岗，合计有多少条有效薪资样本？",
+    "sql": "SELECT SUM(job_cnt) AS salary_valid_cnt FROM dws_city_salary WHERE work_city IN ('北京','上海') AND job_category = '数据开发'",
+    "reasoning": "问：北京或上海的数据开发岗，合计有效薪资样本数。需要按工作城市×类别粒度，用 dws_city_salary，筛 work_city in ('北京','上海') 且 job_category='数据开发'，求和 job_cnt。\n\n只 SELECT 一列：合计样本数。用 SUM(job_cnt)。规则 R1 说只给问到的列。合计一条数值。\n\nSQL: SELECT SUM(job_cnt) AS total FROM dws_city_salary WHERE work_city IN ('北京','上海') AND job_category = '数据开发';"
+  },
+  "F-01": {
+    "question": "2026 年 10 月一共有多少条招聘岗位？",
+    "sql": "SELECT job_cnt FROM ads_monthly_trend WHERE stat_month = '2026-10'",
+    "reasoning": "问题：2026年10月一共有多少条招聘岗位？用 ads_monthly_trend，stat_month='2026-10'，取 job_cnt。注意 is_partial_month 可能为1，但问题只问数量。规则R1只SELECT那一列。\n\nSQL: SELECT job_cnt FROM ads_monthly_trend WHERE stat_month = '2026-10'"
+  },
+  "F-02": {
+    "question": "哪个月份的数据岗环比增长最快？",
+    "sql": "SELECT stat_month FROM ads_monthly_trend ORDER BY mom_rate DESC LIMIT 1",
+    "reasoning": "问题：哪个月份的数据岗环比增长最快？用 ads_monthly_trend，按 mom_rate 排序取最大。只 SELECT stat_month。是否需要排除不完整月份？问题没提，不加条件。规则R5：问题没提时间，不要加时间条件。取 mom_rate 最大的一行。\n\nSQL: SELECT stat_month FROM ads_monthly_trend ORDER BY mom_rate DESC LIMIT 1\n\n但 mom_rate 可能为 NULL。加 WHERE mom_rate IS NOT NULL？这可能算额外条件，但为排序安全可以。保持简洁，ORDER BY mom_rate DESC 会 NULL 排最后（MySQL DESC 时 NULL 最后）。所以不需要。"
+  },
+  "F-03": {
+    "question": "数据岗数量最少的月份是哪个月？",
+    "sql": "SELECT stat_month FROM ads_monthly_trend ORDER BY data_job_cnt ASC LIMIT 1",
+    "reasoning": "需要按月统计数据岗数，表 ads_monthly_trend 有 stat_month 和 data_job_cnt。但要注意 is_partial_month？问题没提，但最少月份可能是不完整月份。规则没说排除。问\"数据岗数量最少的月份是哪个月\"——只输出 stat_month 一列，按 data_job_cnt 升序取1。\n\n是否排除不完整月份？问题没提，不加条件。R5 说不加时间条件。R1 只给月份列。"
+  },
+  "F-04": {
+    "question": "2026 年 9 月的平均日薪是多少？",
+    "sql": "SELECT avg_salary FROM ads_monthly_trend WHERE stat_month = '2026-09'",
+    "reasoning": "问题问2026年9月平均日薪。ads_monthly_trend有stat_month和avg_salary。只SELECT avg_salary，WHERE stat_month='2026-09'。\n\nR1只给平均日薪列。"
+  },
+  "F-05": {
+    "question": "有多少个月份的数据岗超过 300 条？",
+    "sql": "SELECT COUNT(*) FROM ads_monthly_trend WHERE data_job_cnt > 300",
+    "reasoning": "问题：有多少个月份的数据岗超过 300 条？\n\n用 ads_monthly_trend，data_job_cnt > 300。需要计数月份数。\n\n注意时间窗口？问题没提时间，就用整表。但表里有 is_trend_window 和 is_partial_month。问题问\"有多少个月份的数据岗超过300条\"，应算所有月份行。不完整月份也可以？嗯，可能要排除 is_partial_month=1？规则 R2 说每个限定条件都要落。问题没有提部分月。保守：不加条件，只 data_job_cnt > 300。不过 partial month 的数据不完整可能不算\"月份数据\"。但规则说不要加问题没提的条件。我倾向不加。\n\nSELECT COUNT(*) FROM ads_monthly_trend WHERE data_job_cnt > 300;\n\nR1：只 SELECT 问题真正问到的列 —— 计数。"
+  },
+  "F-06": {
+    "question": "全部招聘岗位数最多的那个月，平均日薪是多少？",
+    "sql": "SELECT avg_salary FROM ads_monthly_trend ORDER BY job_cnt DESC LIMIT 1",
+    "reasoning": "问题：全部招聘岗位数最多的那个月，平均日薪是多少？\n\nads_monthly_trend: 一行=一个统计月份，含 job_cnt（该月份下的岗位数）、avg_salary（四条件样本中该月份下样本的平均日薪）。\n\n需要找 job_cnt 最多的月份，返回 avg_salary。\n\nSQL: SELECT avg_salary FROM ads_monthly_trend ORDER BY job_cnt DESC LIMIT 1\n\nR1: 只 SELECT 问到的列 avg_salary。对。\n\n不需要时间条件？问题问\"最多的那个月\"，不需要额外过滤。不需要加 is_trend_window 条件，因为没说。不过可能考虑部分月份。问题没提，就不加。"
+  },
+  "F-07": {
+    "question": "2026 年下半年（7 月起）的数据岗一共有多少条？",
+    "sql": "SELECT SUM(data_job_cnt) AS data_job_cnt FROM ads_monthly_trend WHERE stat_month >= '2026-07'",
+    "reasoning": "Need count of data jobs in 2026 H2. Available ads_monthly_trend has monthly data_job_cnt for 2026, with is_trend_window flag. But question asks July onward, sum data_job_cnt for stat_month >= 2026-07. But is_partial_month considerations? Hmm. Rule R5: use time window flags. But is_trend_window may be specific window. Question: 2026下半年（7月起）. Could sum ads_monthly_trend where stat_month >= '2026-07'. But partial month? Could exclude is_partial_month=1? Not specified. Hmm.\n\nAlternatively use dwd_job_info count where is_data_job=1 and refresh_time >= '2026-07-01'. But refresh_time is not publish time; question asks \"数据岗一共有多少条\" in 2026下半年. Trend table grain month only 2026, based on refresh time. Probably use ads_monthly_trend sum data_job_cnt where stat_month >= '2026-07'. This gives count. Should we exclude partial month? Maybe not.\n\nNeed only the column? R1 says only select the column asked. Aggregate count. So SELECT SUM(data_job_cnt) ... That's fine.\n\nBut \"7月起\" means July and later. stat_month format YYYY-MM string. Use stat_month >= '2026-07'. Should we include is_trend_window? The question doesn't mention trend window. Use all months from July. However if data only covers trend window maybe. I think use ads_monthly_trend.\n\nNeed maybe exclude partial month to avoid incomplete counts? Not stated; don't add condition. Return sum."
+  },
+  "F-08": {
+    "question": "7 月到 9 月这三个月里，哪个月的数据岗最少？",
+    "sql": "SELECT stat_month FROM ads_monthly_trend WHERE stat_month BETWEEN '2026-07' AND '2026-09' ORDER BY data_job_cnt ASC LIMIT 1",
+    "reasoning": "We need answer question in Chinese, translate to SELECT only. Need parse. \"7 月到 9 月这三个月里，哪个月的数据岗最少？\" Need use ads_monthly_trend. Grain one row per month only 2026. Need filter stat_month between 2026-07 and 2026-09? Or use is_trend_window? Question says July to September these three months. Need identify month with minimum data_job_cnt. Output only month column? R1: asks \"哪个月\" so select stat_month. Need WHERE stat_month in ('2026-07','2026-08','2026-09') perhaps. But R5: question doesn't mention time? It mentions 7月到9月, must filter. Use stat_month. Could also use is_partial_month? Need maybe exclude partial? Question asks among three months. If one is partial, should we exclude? \"数据岗最少\" maybe raw count. Need consider partial month. Table has is_partial_month. If query includes July-Sept, maybe September partial? But question explicitly asks among those months. To be accurate, maybe include all months but if partial month incomplete, count naturally low, but if asking \"哪个月数据岗最少\", should we exclude incomplete months? R2 all conditions. No mention exclude partial. But if data includes partial month flag, maybe should consider only complete months? Hmm.\n\nNeed output SQL. Need order by data_job_cnt asc limit 1. Could filter stat_month between '2026-07' and '2026-09'. Since table only 2026. Need select stat_month. Let's craft:\n\nSELECT stat_month\nFROM ads_monthly_trend\nWHERE stat_month BETWEEN '2026-07' AND '2026-09'\nORDER BY data_job_cnt ASC\nLIMIT 1;\n\nPotential issue: if September partial, data_job_cnt lowest due incomplete, answer September maybe misleading. The question asks \"7月到9月这三个月里，哪个月的数据岗最少？\" If using monthly trend, maybe should filter is_partial_month=0? But that would exclude September if partial, leaving two months, violating \"这三个月\". Alternatively include and maybe mention? But output only SQL. Need decide. R5 says if says近三个月 use time window flag. Here explicit months. The table has is_trend_window. But not needed. R2 all conditions: months range. R4 no recompute. R1 only month. Good.\n\nNeed only JSON. Ensure valid JSON. final."
+  },
+  "G-01": {
+    "question": "北京的数据岗平均日薪是多少？",
+    "sql": "SELECT avg_salary FROM ads_city_summary WHERE work_city = '北京'",
+    "reasoning": "问题问北京数据岗平均日薪。ads_city_summary 有 work_city, avg_salary, grain 一行=一个工作城市。直接取。"
+  },
+  "G-02": {
+    "question": "数据岗薪资的中位数是多少？",
+    "sql": "SELECT median_salary FROM ads_job_overview",
+    "reasoning": "问数据岗薪资中位数。ads_job_overview 有 median_salary（四条件样本的中位数日薪）。问题问\"数据岗薪资中位数\"，全库总览。只 SELECT median_salary。"
+  },
+  "G-03": {
+    "question": "哪个技能在数据岗里的渗透率最高？",
+    "sql": "SELECT skill_name FROM ads_skill_rank ORDER BY penetration_rate DESC LIMIT 1",
+    "reasoning": "Question: which skill has highest penetration rate among data jobs. Table ads_skill_rank has penetration_rate. Return skill_name only. Order by penetration_rate desc limit 1."
+  },
+  "G-04": {
+    "question": "提到最多的那个技能，它在数据岗里的渗透率是多少？",
+    "sql": "SELECT penetration_rate FROM ads_skill_rank ORDER BY job_cnt DESC LIMIT 1",
+    "reasoning": "We need answer Chinese question to SQL. Need identify table. \"提到最多的那个技能，它在数据岗里的渗透率是多少？\" Means skill mentioned most, its penetration rate among data jobs. Use ads_skill_rank: skill_name, job_cnt, penetration_rate. Need find skill with max job_cnt, return its penetration_rate only? R1 only asked \"渗透率是多少\" so select penetration_rate. Need order by job_cnt desc limit 1. Ensure maybe skill table grain one row per data岗技能. Need maybe top skill by job_cnt. SQL:\n\nSELECT penetration_rate FROM ads_skill_rank ORDER BY job_cnt DESC LIMIT 1;\n\nCould include skill? R1 says only asked penetration. Return only that column. JSON."
+  },
+  "G-05": {
+    "question": "数据岗里有薪资的占多少比例？",
+    "sql": "SELECT 100 - negotiable_rate AS salary_rate FROM ads_job_overview",
+    "reasoning": "表：ads_job_overview，negotiable_rate 是面议占比。有薪资比例 = 100 - negotiable_rate。但 R1 说只给问的那一列。问题问「有薪资的占多少比例」，没有直接列。可以算 100 - negotiable_rate。\n\n这是聚合总览表，单行。SQL: SELECT 100 - negotiable_rate AS ... FROM ads_job_overview.\n\n需要别名吗？可以给个别名。规则说只 SELECT 问题真正问到的那一列。用 100 - negotiable_rate。"
+  },
+  "H-01": {
+    "question": "大厂和小公司的薪资差多少？",
+    "sql": "",
+    "reasoning": "问题问「大厂和小公司的薪资差多少」，需要公司规模分类。可用表里没有公司规模字段，company_name 有，但没有规模分类。无法回答，返回空串。"
+  },
+  "H-02": {
+    "question": "杭州的数据岗有多少条？",
+    "sql": "SELECT data_job_cnt FROM ads_city_summary WHERE work_city = '杭州'",
+    "reasoning": "城市用 work_city，数据岗 data_job_cnt 在 ads_city_summary。只 SELECT 一列。"
+  },
+  "H-03": {
+    "question": "求职者平均投多少份简历能拿到一个 offer？",
+    "sql": "",
+    "reasoning": "The question asks about average number of resumes submitted to get one offer. No table has this data. Return empty."
+  },
+  "H-04": {
+    "question": "这些岗位里有多少是远程办公的？",
+    "sql": "",
+    "reasoning": "The question asks about remote work positions. Is there a column for remote? No. The tables don't have remote/work mode field. So return empty SQL."
+  },
+  "H-05": {
+    "question": "数据岗的转正率是多少？",
+    "sql": "",
+    "reasoning": "The question asks about \"转正率\" (conversion rate to full-time / regularization rate). No such column exists in any table. Return empty SQL."
+  },
+  "H-06": {
+    "question": "规模 500 人以上的公司招了多少条数据岗？",
+    "sql": "",
+    "reasoning": "表里没有公司规模字段。dwd_job_info 有 company_name 但没有规模。返回空。"
+  }
+}
