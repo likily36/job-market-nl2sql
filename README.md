@@ -67,7 +67,13 @@ WORK/docs/         指标口径文档 / 项目事实卡
 ```bash
 pip install -r WORK/requirements.txt
 copy WORK\.env.example WORK\.env    # 填数据库密码与 DeepSeek Key
-python WORK/run_sql_file.py WORK/sql/dwd_build.sql   # 依 README 顺序建库
+# 0. 建库（只需一次，MySQL 里先有库，后面的脚本才能 USE）
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS job_market DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"
+# 1. ODS 建表，然后用仓库里的 CSV 灌入 3,219 条（不用先爬虫）
+python WORK/run_sql_file.py WORK/sql/ods_build.sql
+python WORK/web_spider/load_ods_job_info.py
+# 2. 之后按 WORK/README 的顺序建 DWD → DWS → ADS
+python WORK/run_sql_file.py WORK/sql/dwd_build.sql
 python WORK/app/main.py
 ```
 

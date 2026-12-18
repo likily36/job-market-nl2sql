@@ -206,7 +206,12 @@ DEEPSEEK_API_KEY=你的key
 初始化数据库（按顺序执行，每层只依赖上一层，重跑安全）：
 
 ```bash
-# ODS：原始层，由采集脚本直接写入，无需建表脚本
+# 00 建库（只需一次；脚本里的 USE job_market 依赖它已存在）
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS job_market DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"
+
+# ODS：原始层（建表 → 用 CSV 灌入 3,219 条）
+python run_sql_file.py sql/ods_build.sql
+python web_spider/load_ods_job_info.py
 
 # DWD：明细层（清洗 + 分类 + 岗位-技能桥表）
 python run_sql_file.py sql/dwd_build.sql
