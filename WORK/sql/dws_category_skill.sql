@@ -54,7 +54,8 @@ create table dws_category_skill(
 	job_cnt INT not NULL COMMENT '该类别中提到的技能岗位数',
 	category_total INT not NULL COMMENT '该类别总岗位数(含零技能岗位)',
 	penetration DECIMAL(5,2) not NULL COMMENT '渗透率%,保留两位',
-	etl_load_time DATETIME not NULL default CURRENT_TIMESTAMP COMMENT 'ETL加载时间')
+	etl_load_time DATETIME not NULL default CURRENT_TIMESTAMP COMMENT 'ETL加载时间',
+	UNIQUE KEY uk_category_skill (job_category, skill_name) COMMENT '同一类别同一技能只能一行')
 	ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci; 
 
 -- ============================================================================

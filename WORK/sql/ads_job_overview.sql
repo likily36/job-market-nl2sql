@@ -64,7 +64,8 @@ create table ads_job_overview(
 	median_salary DECIMAL(7,2) not null DEFAULT 0 COMMENT '数据岗中位日薪',
 	negotiable_rate DECIMAL(5,2) not null DEFAULT 0 COMMENT '面议率(%)',
 	city_cnt INT not null DEFAULT 0 COMMENT '覆盖城市数(不含[全国])',
-	skill_cnt INT not null DEFAULT 0 COMMENT '技能种数(来源:dwd_job_skill)')
+	skill_cnt INT not null DEFAULT 0 COMMENT '技能种数(来源:dwd_job_skill)',
+	UNIQUE KEY uk_stat_date (stat_date))
 	ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- ============================================================================
