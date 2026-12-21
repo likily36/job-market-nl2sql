@@ -2,12 +2,16 @@ import requests
 import csv
 import time
 import random
-import os
+
 from lxml import html
+from pathlib import Path
 from urllib.parse import urlparse, urlunparse, quote, unquote
 
 # 常量模板
 BASE_URL_3 = "https://www.shixiseng.com/interns?page={page}&type=intern&keyword={keyword}&area={area}&months={months}&days={days}&degree={degree}&official={official}&enterprise={enterprise}&salary={salary}&publishTime={publishTime}&sortType={sortType}&city={city}&internExtend="
+CSV_FILE = Path(__file__).resolve().parent.parent / "csv_data" / "professional_data.csv"
+CSV_DIR = CSV_FILE.parent
+
 
 # 列表页参数,用于构建多层切片
 city_list = ["武汉","上海","北京","深圳","成都"]                    # 城市列表
@@ -143,12 +147,11 @@ def get_profession_info(profession_info_urls, crawled_urls, keyword, city):
 
 # 保存职业数据为csv文件
 def save_professional_data(professional_data):
-    os.makedirs("csv_data", exist_ok=True)  # 创建文件夹,以防没有
-    file_path = "csv_data/professional_data.csv"
+    CSV_DIR.mkdir(parents=True, exist_ok=True)  # 创建文件夹,以防没有
     #判断文件是否存在,避免重复写入
-    file_exists = os.path.exists(file_path)
+    file_exists = CSV_FILE.exists()
 
-    with open(file_path, mode="a", newline="", encoding="utf-8-sig") as csvfile:
+    with open(CSV_FILE, mode="a", newline="", encoding="utf-8-sig") as csvfile:
         writer = csv.DictWriter(csvfile, fieldnames=[
             "职业名称", "刷新时间", "公司名", "职业薪资", "职业工作地点", 
             "周工时要求", "学历要求", "实习时长", "职位优势", "职业描述", "详情URL", "来源关键词|城市"
@@ -169,10 +172,9 @@ def main():
     
     #设定一个集合,用于存储已经爬取过的详情URL,避免重复爬取
     crawled_urls = set()
-    csv_file_path = "csv_data/professional_data.csv"   
         # 如果CSV文件已存在，就读取所有历史URL
-    if os.path.exists(csv_file_path):
-        with open(csv_file_path, mode="r", encoding="utf-8-sig") as f:
+    if CSV_FILE.exists():
+        with open(CSV_FILE, mode="r", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             for row in reader:
                 # 把历史详情URL加入集合

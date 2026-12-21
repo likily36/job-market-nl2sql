@@ -3,7 +3,7 @@
 测试集静态校验器（可复用，评估器会 import 它）。
 
 用法：
-    DB_PASSWORD=xxx python eval/check_testset.py
+    python eval/check_testset.py    # 密码自动从 WORK/.env 读
 
 检查项：
   1. questions.json / golden.json 都是合法 JSON
@@ -17,6 +17,13 @@ import re
 from collections import Counter
 
 import pymysql
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # eval/ → WORK/
+from env_loader import load_env_file
+load_env_file()
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 VALID_LEVELS = {"L1", "L2", "L3", "L4", "L5"}
@@ -56,7 +63,7 @@ def check_sql(golden):
     pwd = os.getenv("DB_PASSWORD")
     if not pwd:
         raise SystemExit("没读到密码，请先设置环境变量 DB_PASSWORD")
-    conn = pymysql.connect(host="localhost", port=3306, user="root",
+    conn = pymysql.connect(host="localhost", port=3306, user="ai_reader",
                            password=pwd, database="job_market",
                            charset="utf8mb4", autocommit=True)
     cur = conn.cursor()

@@ -1,20 +1,25 @@
 # -*- coding: utf-8 -*-
 """
 技能渗透率分组条形图（阶段 3 · 技能图谱第一张图）
-数据源：job_market.dws_category_skill（109 行，已验收）
+数据源：job_market.dws_category_skill（118 行，已验收）
 口径：is_data_job=1；渗透率 = 提及该技能的岗位数 ÷ 该类别岗位总数
 
-跑法（PowerShell）：
-    $Env:DB_PASSWORD = "你的密码"
-    python skill_chart.py
-跑法（Git Bash）：
-    DB_PASSWORD=你的密码 python skill_chart.py
+跑法（在 WORK 目录下）：
+    python analysis/skill_chart.py
+    （密码自动从 WORK/.env 读：DB_PASSWORD 是 ai_reader）
 """
 import os
 import pymysql
 import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # analysis/ → WORK/
+from env_loader import load_env_file
+load_env_file()
 
 # ----------------------------------------------------------------------------
 # ① 中文字体设置 —— 不写这两行，所有中文都会变成方框 □□□
@@ -32,7 +37,7 @@ pwd = os.getenv("DB_PASSWORD")
 if not pwd:
     raise SystemExit("没读到密码，请先设置环境变量 DB_PASSWORD")
 
-conn = pymysql.connect(host="localhost", port=3306, user="root",
+conn = pymysql.connect(host="localhost", port=3306, user="ai_reader",
                        password=pwd, database="job_market", charset="utf8mb4")
 cur = conn.cursor()
 cur.execute("""

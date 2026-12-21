@@ -5,14 +5,19 @@
 import pandas as pd
 import pymysql
 import os
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # web_spider/ → WORK/
+from env_loader import load_env_file
+load_env_file()
 
 # ========== 配置 ==========
 user = "root"
-password = os.getenv('DB_PASSWORD')
+password = os.getenv('DB_ADMIN_PASSWORD')
 if not password:
-    print("没读到密码，请先设置环境变量 DB_PASSWORD") #$Env:DB_PASSWORD = "......"
-    exit()
+    print("没读到密码，请在 WORK/.env 里写一行 DB_ADMIN_PASSWORD=root密码")
+    sys.exit(1)
 host = "localhost"
 port = 3306
 db_name = "job_market"
@@ -71,7 +76,7 @@ missing = [col for col in required if col not in df.columns]
 if missing:
     print(f"CSV 列名对齐失败，缺少这些字段：{missing}")
     print(f"CSV 里实际的列名是：{list(df.columns)}")
-    exit()
+    sys.exit(1)
 
 # 设计sql命令语句
 sql = f"""
@@ -82,7 +87,7 @@ VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
 
 try:
     #清空表数据
-    cur.execute("TRUNCATE TABLE ods_job_info")
+    cur.execute("DELETE FROM ods_job_info")
     
     # 准备数据
     data_list = []
@@ -114,15 +119,16 @@ try:
 
     if db_len == csv_len:
         print(f"对账通过，共 {db_len} 条数据")
+        print("导入程序执行完毕")
     else:
         print(f"对账失败，数据库中有 {db_len} 条数据，csv中有 {csv_len} 条数据")
+        sys.exit(1)
 
 # 断开连接收尾
 except Exception as e:
     conn.rollback()
     print(f"数据导入失败，错误信息: {e}")
+    sys.exit(1)
 finally:
     cur.close()
     conn.close()
-
-print("导入程序执行完毕")

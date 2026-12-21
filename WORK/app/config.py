@@ -13,31 +13,14 @@
 用函数取就能在自己想要的时候取，也能给出人话提示。
 """
 import os
+import sys
 from pathlib import Path
 
-# WORK/.env —— 写着密码的那张便签，就在 app/ 的上一层
-ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
-
-
-def load_env_file():
-    """把 .env 里的 KEY=VALUE 读进环境变量。文件不存在就直接跳过。"""
-
-    if not ENV_FILE.exists():
-        return
-
-    # utf-8-sig 不是随便写的。PowerShell 5.1 存 utf8 会带一个看不见的 BOM 头，
-    # 用普通 utf-8 读，第一行的 key 会变成 "\ufeffDB_PASSWORD"，
-    # 后面 os.getenv("DB_PASSWORD") 永远拿到 None —— 而你肉眼看文件完全正常。
-    for line in ENV_FILE.read_text(encoding="utf-8-sig").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        key, value = key.strip(), value.strip().strip('"').strip("'")
-        # 系统环境变量优先。已经手动设了 $env: 的，别被文件里那行空的盖成空值。
-        if value and key not in os.environ:
-            os.environ[key] = value
-
+# 共用的 .env 读取器在 WORK/env_loader.py（app/ 的上一层）。
+# app 下的脚本启动时 sys.path[0] 是 app/ 而不是 WORK/，得先把 WORK 塞进搜索路径，
+# 否则 `import env_loader` 会报 ModuleNotFoundError。
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from env_loader import load_env_file
 
 # import 这个模块就顺手把 .env 读进来，这样 main / llm / db 谁都不用操心密码从哪来
 load_env_file()

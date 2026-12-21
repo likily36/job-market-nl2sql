@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
 SQL 归档重放器：按顺序执行一份 .sql 归档脚本（剥注释、按分号拆分、逐条执行）
-用法（PowerShell）：  $Env:DB_PASSWORD="密码"; python run_sql_file.py sql/dwd_build.sql
-用法（Git Bash）：    DB_PASSWORD=密码 python run_sql_file.py sql/dwd_build.sql
+用法（在 WORK 目录下）： python run_sql_file.py sql/dwd_build.sql
+（密码自动从 WORK/.env 读：DB_ADMIN_PASSWORD 是 root）
 规则：
   1. 跳过 -- 注释行与空行
   2. 以分号结尾的语句作为一个执行单元
@@ -11,6 +11,9 @@ SQL 归档重放器：按顺序执行一份 .sql 归档脚本（剥注释、按�
 import sys
 import os
 import pymysql
+
+from env_loader import load_env_file
+load_env_file()
 
 if len(sys.argv) < 2:
     raise SystemExit("用法: python run_sql_file.py <sql文件路径> [库]")

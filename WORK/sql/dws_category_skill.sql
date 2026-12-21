@@ -1,6 +1,6 @@
 -- ============================================================================
 --  招聘市场数据智能问数平台  ·  DWS 层
---  岗位-技能聚合表（dwd_category_skill）建表与回填脚本
+--  岗位-技能聚合表（dws_category_skill）建表与回填脚本
 -- ============================================================================
 --  目标表 : job_market.dws_category_skill
 --  上游   : dwd_job_skill（6666 行）+ dwd_job_info（3219 行）
@@ -88,14 +88,14 @@ GROUP BY i.job_category, s.skill_name, s.skill_type, tc.category_total;
 -- 02  验收（重跑后核对以下数字）
 -- ============================================================================
 
--- ① 行数应该等于 109
+-- ① 行数应该等于 118
 SELECT COUNT(*) FROM dws_category_skill;
 
 -- ② 分母校验：每类的 category_total 必须和中控数字完全一致
 SELECT DISTINCT job_category, category_total FROM dws_category_skill ORDER BY 1;
 -- 应输出：数据分析 984 / 数据开发 157 / 数据运营 216 / 算法 805
 
--- ③ 抽样对账：算法岗 python 必须是 414 条 / 76.38%
+-- ③ 抽样对账：算法岗 python 必须是 599 条 / 74.41%
 SELECT * FROM dws_category_skill
 WHERE job_category='算法' AND skill_name='python';
 

@@ -13,6 +13,13 @@ import pymysql
 import matplotlib
 import matplotlib.pyplot as plt
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # analysis/ → WORK/
+from env_loader import load_env_file
+load_env_file()
+
 matplotlib.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei"]
 matplotlib.rcParams["axes.unicode_minus"] = False
 
@@ -20,7 +27,7 @@ pwd = os.getenv("DB_PASSWORD")
 if not pwd:
     raise SystemExit("没读到密码，请先设置环境变量 DB_PASSWORD")
 
-conn = pymysql.connect(host="localhost", port=3306, user="root",
+conn = pymysql.connect(host="localhost", port=3306, user="ai_reader",
                        password=pwd, database="job_market", charset="utf8mb4")
 cur = conn.cursor()
 cur.execute("""SELECT work_city, job_category, job_cnt, avg_salary, median_salary

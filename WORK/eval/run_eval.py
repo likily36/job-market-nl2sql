@@ -33,34 +33,16 @@ from decimal import Decimal
 
 import pymysql
 
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # eval/ → WORK/
+from env_loader import load_env_file
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 FORBIDDEN = re.compile(
     r"\b(insert|update|delete|drop|alter|truncate|create|replace|grant|revoke|load_file|outfile)\b",
     re.I)
 MAX_ROWS = 1000
-
-
-def load_env_file():
-    """读 WORK/.env 里的 DB_PASSWORD。
-
-    跟 app/config.py 里那段逻辑是一样的。为什么不在这个文件里 import config？
-    因为 eval/ 和 app/ 是兄弟目录，从 eval 里 import app 的东西要动 sys.path，
-    为了 6 行代码去改搜索路径不划算 —— 判卷工具自包含反而更省心。
-    """
-    path = os.path.abspath(os.path.join(BASE, "..", ".env"))
-    if not os.path.exists(path):
-        return
-    # utf-8-sig：PowerShell 存的 utf8 带 BOM，普通 utf-8 会让第一行的 key 变成
-    # "\ufeffDB_PASSWORD"，读出来永远是 None，而肉眼看文件完全正常。
-    with open(path, encoding="utf-8-sig") as f:
-        for line in f:
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            key, _, value = line.partition("=")
-            key, value = key.strip(), value.strip().strip('"').strip("'")
-            if value and key not in os.environ:
-                os.environ[key] = value
 
 
 def load(name):
